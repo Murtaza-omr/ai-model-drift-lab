@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر انحراف نماذج الذكاء الاصطناعي | AI Model Drift Lab — المبرمج مرتضى</title>
+<meta name="description" content="Detect real data drift between reference and current datasets: PSI, KS test, Jensen-Shannon, Wasserstein, categorical drift. By Programmer Mortada.">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1000px 500px at 85% -10%,#7c3aed33,transparent),radial-gradient(900px 500px at 10% 0%,#06b6d433,transparent),#070b18;color:#eef2ff;line-height:1.65}
+a{color:#7dd3fc}
+.wrap{max-width:1180px;margin:auto;padding:18px 14px 110px}
+header.hero{position:relative;overflow:hidden;border:1px solid #ffffff22;border-radius:26px;padding:28px 22px;background:linear-gradient(135deg,#151b3dcc,#0b2a3fcc);backdrop-filter:blur(14px);animation:rise .7s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.heroIcon{font-size:54px;display:inline-block;animation:floaty 3.2s ease-in-out infinite;filter:drop-shadow(0 10px 18px #0008)}
+h1{margin:6px 0;font-size:clamp(26px,5vw,44px);line-height:1.25}
+.sub{color:#c7d2fe;max-width:850px}
+.badge{display:inline-block;padding:4px 12px;border:1px solid #ffffff33;border-radius:999px;background:#ffffff14;margin:3px;font-size:13px}
+button,.btn{background:linear-gradient(135deg,#6d28d9,#0e7490);color:#fff;border:0;border-radius:14px;padding:11px 18px;font-weight:700;cursor:pointer;transition:transform .18s,box-shadow .18s;font-family:inherit}
+button:hover{transform:translateY(-2px);box-shadow:0 10px 24px #06b6d455}
+button.ghost{background:#ffffff14;border:1px solid #ffffff2a}
+button:active{transform:scale(.97)}
+.langBtn{position:absolute;inset-inline-end:18px;top:18px}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));margin:16px 0}
+.card{background:linear-gradient(160deg,#ffffff14,#ffffff08);border:1px solid #ffffff20;border-radius:20px;padding:16px;backdrop-filter:blur(12px);animation:rise .6s ease both}
+.kpi{text-align:center;transition:transform .2s}.kpi:hover{transform:translateY(-4px)}
+.kpi .ic{font-size:26px;display:block;animation:pulse 2.6s ease-in-out infinite}
+.kpi b{font-size:26px;display:block;color:#fff}
+.kpi span{color:#a5b4fc;font-size:13px}
+h2{margin:4px 0 12px;font-size:22px}
+.cols{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+textarea{width:100%;min-height:150px;background:#050914;color:#dbeafe;border:1px solid #ffffff2a;border-radius:14px;padding:12px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;direction:ltr;text-align:left}
+label{font-weight:700;color:#c7d2fe}
+input[type=file],select,input[type=range]{width:100%;margin:8px 0;accent-color:#22d3ee}
+select{background:#0b1226;color:#fff;border:1px solid #ffffff2a;border-radius:12px;padding:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
+th,td{padding:9px 8px;border-bottom:1px solid #ffffff18;text-align:start}
+th{color:#a5b4fc;cursor:pointer;white-space:nowrap}
+tr[data-col]{cursor:pointer}tr[data-col]:hover{background:#ffffff10}
+.scroll{overflow:auto;border-radius:14px}
+.pill{padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+.stable{background:#064e3b;color:#6ee7b7}.nodata{background:#334155;color:#cbd5e1}.moderate{background:#713f12;color:#fde68a}.drift{background:#7f1d1d;color:#fecaca}
+canvas{width:100%;height:auto;aspect-ratio:900/420;background:#05091488;border:1px solid #ffffff1c;border-radius:16px}
+.small{color:#a5b4fc;font-size:13px}
+.log{max-height:170px;overflow:auto;font-size:13px;color:#c7d2fe}
+.log div{padding:5px 0;border-bottom:1px dashed #ffffff18}
+footer{margin-top:22px;text-align:center;color:#c7d2fe}
+.alert{border-inline-start:5px solid #f59e0b;background:#f59e0b18;padding:12px;border-radius:12px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}
+.card,.alert,td{overflow-wrap:anywhere}
+textarea,select,#sabInput{font-size:16px}
+tr.selected{background:#7c3aed33!important}
+/* Sabouna */
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fca5a5,#ef4444 45%,#991b1b);border:3px solid #fff3;box-shadow:0 14px 34px #ef444466;z-index:60;padding:0}
+.eye{position:absolute;top:22px;width:13px;height:17px;background:#fff;border-radius:50%;overflow:hidden}
+.eye.l{left:15px}.eye.r{right:15px}
+.pupil{position:absolute;width:7px;height:7px;background:#111;border-radius:50%;left:3px;top:5px;transition:transform .08s}
+#sabPanel{position:fixed;bottom:98px;inset-inline-end:20px;width:min(380px,calc(100vw - 32px));max-height:min(70vh,calc(100vh - 120px));display:none;flex-direction:column;background:#0b1226f2;border:1px solid #ffffff2c;border-radius:22px;z-index:61;overflow:hidden;box-shadow:0 24px 60px #000a}
+#sabPanel.open{display:flex;animation:rise .35s ease both}
+#sabHead{padding:14px 16px;background:linear-gradient(135deg,#991b1b,#7c3aed);font-weight:800}
+#sabMsgs{padding:12px;overflow:auto;flex:1;font-size:14px}
+.msg{margin:8px 0;padding:9px 12px;border-radius:14px;max-width:92%}
+.msg.me{background:#1d4ed8;margin-inline-start:auto}.msg.bot{background:#ffffff16}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}
+.chips button{padding:10px 12px;min-height:40px;font-size:12px;border-radius:999px;background:#ffffff18}
+#sabForm{display:flex;gap:8px;padding:12px;border-top:1px solid #ffffff1c}
+#sabInput{flex:1;background:#050914;color:#fff;border:1px solid #ffffff2a;border-radius:12px;padding:10px;font-family:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<button class="langBtn ghost" id="langBtn">English</button>
+<span class="heroIcon" aria-hidden="true">📉</span>
+<h1 data-i="title"></h1>
+<p class="sub" data-i="subtitle"></p>
+<div><span class="badge">PSI</span><span class="badge">Kolmogorov–Smirnov</span><span class="badge">Jensen–Shannon</span><span class="badge">Wasserstein</span><span class="badge" data-i="badgeLocal"></span></div>
+<p><b data-i="credit"></b></p>
+</header>
+
+<section class="grid kpis" id="kpis" aria-live="polite"></section>
+
+<section class="card">
+<h2 data-i="dashTitle"></h2>
+<div class="grid cols">
+<div><h3 data-i="chartPsi"></h3><canvas id="psiChart" width="900" height="420" role="img" aria-label="PSI per column chart"></canvas></div>
+<div><h3 id="histTitle"></h3><canvas id="histChart" width="900" height="420" role="img" aria-label="Reference versus current distribution chart"></canvas><p class="small" data-i="histNote"></p></div>
+</div>
+<div class="alert" id="verdictBox"></div>
+</section>
+
+<section class="grid cols" style="margin-top:14px">
+<div class="card">
+<h2 data-i="refTitle"></h2>
+<label for="refCsv" data-i="pasteCsv"></label>
+<textarea id="refCsv" spellcheck="false" placeholder="age,income,city&#10;31,1200,Baghdad"></textarea>
+<input type="file" id="refFile" accept=".csv,text/csv" aria-label="Upload reference CSV">
+<div class="small" id="refInfo"></div>
+</div>
+<div class="card">
+<h2 data-i="curTitle"></h2>
+<label for="curCsv" data-i="pasteCsv"></label>
+<textarea id="curCsv" spellcheck="false" placeholder="age,income,city&#10;38,900,Basra"></textarea>
+<input type="file" id="curFile" accept=".csv,text/csv" aria-label="Upload current CSV">
+<div class="small" id="curInfo"></div>
+</div>
+</section>
+
+<section class="card" style="margin-top:14px">
+<h2 data-i="controls"></h2>
+<div class="grid cols">
+<div><label for="psiWarn"><span data-i="psiWarn"></span>: <b id="warnVal">0.10</b></label><input type="range" id="psiWarn" min="0.02" max="0.40" step="0.01" value="0.10"></div>
+<div><label for="psiDrift"><span data-i="psiDrift"></span>: <b id="driftVal">0.25</b></label><input type="range" id="psiDrift" min="0.05" max="0.60" step="0.01" value="0.25"></div>
+<div><label for="filterSel" data-i="filter"></label><select id="filterSel"><option value="all">All / الكل</option><option value="drift">Drift / انحراف</option><option value="moderate">Moderate / متوسط</option><option value="stable">Stable / مستقر</option><option value="nodata">No data / لا بيانات</option></select></div>
+</div>
+<div class="row" style="margin-top:10px">
+<button id="analyzeBtn" data-i="analyze"></button>
+<button id="sampleBtn" class="ghost" data-i="sample"></button>
+<button id="exportJson" class="ghost">JSON</button>
+<button id="exportCsv" class="ghost">CSV</button>
+<button id="copyBtn" class="ghost" data-i="copy"></button>
+</div>
+<p class="small" data-i="method"></p>
+</section>
+
+<section class="card" style="margin-top:14px">
+<h2 data-i="tableTitle"></h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Results table"><table id="resultTable"><thead></thead><tbody></tbody></table></div>
+<p class="small" data-i="clickRow"></p>
+<div id="detail"></div>
+</section>
+
+<section class="grid cols" style="margin-top:14px">
+<div class="card"><h2 data-i="howTitle"></h2><ol id="howList"></ol></div>
+<div class="card"><h2 data-i="logTitle"></h2><div class="log" id="eventLog"></div></div>
+</section>
+
+<footer class="card">
+<div><b>المبرمج مرتضى / Programmer Mortada</b></div>
+<div>📷 <span data-i="instaLabel"></span>: <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a></div>
+<div>📞 <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a></div>
+<div class="small" data-i="privacy"></div>
+</footer>
+</div>
+
+<button id="sabBtn" aria-label="Sabouna AI" aria-expanded="false" aria-controls="sabPanel"><span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span></button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI">
+<div id="sabHead">🔴 صابونة AI — Sabouna AI</div>
+<div id="sabMsgs" aria-live="polite"></div>
+<div class="chips" id="sabChips"></div>
+<form id="sabForm"><input id="sabInput" autocomplete="off" aria-label="Sabouna AI message"><button type="submit" aria-label="Send">➤</button></form>
+</div>
+
+<script>
+"use strict";
+/* ---------- Pure core (tested) ---------- */
+function parseCSV(text){
+  const rows=[];let row=[],cell="",q=false;
+  text=String(text||"").replace(/\r\n?/g,"\n");
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){cell+='"';i++;} else q=false; } else cell+=c; }
+    else if(c==='"'&&cell==="") q=true;
+    else if(c===","){row.push(cell);cell="";}
+    else if(c==="\n"){row.push(cell);rows.push(row);row=[];cell="";}
+    else cell+=c;
+  }
+  if(cell!==""||row.length){row.push(cell);rows.push(row);}
+  const clean=rows.filter(r=>r.some(v=>String(v).trim()!==""));
+  if(!clean.length) return {headers:[],records:[]};
+  const headers=clean[0].map((h,i)=>String(h).trim()||("col_"+(i+1)));
+  const seen=new Set(),uniq=headers.map(h=>{let name=h,k=2;while(seen.has(name)){name=h+"_"+k;k++;}seen.add(name);return name;});
+  const records=clean.slice(1).map(r=>{const o={};uniq.forEach((h,i)=>o[h]=(r[i]===undefined?"":String(r[i]).trim()));return o;});
+  return {headers:uniq,records};
+}
+const isMissing=v=>v===undefined||v===null||String(v).trim()===""||/^(na|n\/a|null|nan|none|nil|missing|-|\?)$/i.test(String(v).trim());
+function toNum(v){ if(isMissing(v))return NaN; const t=String(v).trim();
+  if(/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(t))return Number(t);
+  if(/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t))return Number(t.replace(/,/g,""));
+  return NaN; }
+function mean(a){return a.length?a.reduce((s,x)=>s+x,0)/a.length:NaN;}
+function std(a){if(a.length<2)return 0;const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1));}
+function quantile(sorted,p){ if(!sorted.length)return NaN; const i=(sorted.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i); return sorted[lo]+(sorted[hi]-sorted[lo])*(i-lo); }
+function binEdges(ref,bins){ if(!ref.length)return []; const s=[...ref].sort((a,b)=>a-b),edges=[];
+  for(let i=1;i<bins;i++){const e=quantile(s,i/bins); if(!edges.length||e>edges[edges.length-1])edges.push(e);}
+  return edges; }
+function proportions(values,edges){ const counts=new Array(edges.length+1).fill(0);
+  values.forEach(v=>{let i=0;while(i<edges.length&&v>edges[i])i++;counts[i]++;});
+  return counts.map(c=>values.length?c/values.length:0); }
+function psiFromProps(refP,curP){ let psi=0; for(let i=0;i<refP.length;i++){const r=Math.max(refP[i],0.0001),c=Math.max(curP[i],0.0001); psi+=(c-r)*Math.log(c/r);} return psi; }
+function jsDivergence(p,q){ let js=0; for(let i=0;i<p.length;i++){const m=(p[i]+q[i])/2;
+  if(p[i]>0)js+=0.5*p[i]*Math.log2(p[i]/m); if(q[i]>0)js+=0.5*q[i]*Math.log2(q[i]/m);} return Math.min(1,Math.max(0,js)); }
+function ksTest(a,b){ const sa=[...a].sort((x,y)=>x-y),sb=[...b].sort((x,y)=>x-y); let i=0,j=0,d=0;
+  const all=[...new Set([...sa,...sb])].sort((x,y)=>x-y);
+  for(const v of all){ while(i<sa.length&&sa[i]<=v)i++; while(j<sb.length&&sb[j]<=v)j++;
+    d=Math.max(d,Math.abs(i/sa.length-j/sb.length)); }
+  const n1=sa.length,n2=sb.length,ne=(n1*n2)/(n1+n2);
+  const lambda=(Math.sqrt(ne)+0.12+0.11/Math.sqrt(ne))*d; let p=0;
+  if(lambda<0.4)p=1; else { for(let k=1;k<=100;k++)p+=2*Math.pow(-1,k-1)*Math.exp(-2*k*k*lambda*lambda); p=Math.min(1,Math.max(0,p)); }
+  return {d,p}; }
+function wasserstein(a,b){ const sa=[...a].sort((x,y)=>x-y),sb=[...b].sort((x,y)=>x-y);
+  const pts=[...new Set([...sa,...sb])].sort((x,y)=>x-y); let i=0,j=0,w=0;
+  for(let k=0;k<pts.length-1;k++){ while(i<sa.length&&sa[i]<=pts[k])i++; while(j<sb.length&&sb[j]<=pts[k])j++;
+    w+=Math.abs(i/sa.length-j/sb.length)*(pts[k+1]-pts[k]); }
+  return w; }
+function catProps(refVals,curVals){ const rm=new Map(),cm=new Map();
+  refVals.forEach(v=>rm.set(v,(rm.get(v)||0)+1)); curVals.forEach(v=>cm.set(v,(cm.get(v)||0)+1));
+  const cats=[...new Set([...rm.keys(),...cm.keys()])];
+  const rp=cats.map(c=>refVals.length?(rm.get(c)||0)/refVals.length:0);
+  const cp=cats.map(c=>curVals.length?(cm.get(c)||0)/curVals.length:0);
+  return {cats,rp,cp}; }
+function analyzeDrift(ref,cur,warn,drift){
+  warn=warn===undefined?0.10:warn; drift=drift===undefined?0.25:drift; if(drift<=warn)drift=Math.round((warn+0.01)*100)/100;
+  const common=ref.headers.filter(h=>cur.headers.includes(h));
+  const onlyRef=ref.headers.filter(h=>!cur.headers.includes(h));
+  const onlyCur=cur.headers.filter(h=>!ref.headers.includes(h));
+  const cols=common.map(h=>{
+    const rv=ref.records.map(r=>r[h]), cv=cur.records.map(r=>r[h]);
+    const rMiss=rv.filter(isMissing).length, cMiss=cv.filter(isMissing).length;
+    const rNum=rv.map(toNum).filter(Number.isFinite), cNum=cv.map(toNum).filter(Number.isFinite);
+    const rNon=rv.length-rMiss, cNon=cv.length-cMiss;
+    const numeric=rNon>0&&cNon>0&&rNum.length/rNon>=0.9&&cNum.length/cNon>=0.9;
+    let out={column:h,type:numeric?"numeric":"categorical",
+      refMissingPct:rv.length?100*rMiss/rv.length:0,curMissingPct:cv.length?100*cMiss/cv.length:0,
+      refCount:rNon,curCount:cNon,refDropped:numeric?rNon-rNum.length:0,curDropped:numeric?cNon-cNum.length:0};
+    if(numeric){
+      const edges=binEdges(rNum,10), rp=proportions(rNum,edges), cp=proportions(cNum,edges);
+      const ks=ksTest(rNum,cNum), rm=mean(rNum),cm=mean(cNum),rs=std(rNum);
+      Object.assign(out,{psi:psiFromProps(rp,cp),js:jsDivergence(rp,cp),ksD:ks.d,ksP:ks.p,
+        wasserstein:wasserstein(rNum,cNum),refMean:rm,curMean:cm,refStd:rs,curStd:std(cNum),
+        refMedian:quantile([...rNum].sort((a,b)=>a-b),.5),curMedian:quantile([...cNum].sort((a,b)=>a-b),.5),
+        meanShiftStd:rs>0?(cm-rm)/rs:(cm===rm?0:Infinity),edges,refProps:rp,curProps:cp});
+    }else{
+      const rCat=rv.filter(v=>!isMissing(v)).map(String), cCat=cv.filter(v=>!isMissing(v)).map(String);
+      const {cats,rp,cp}=catProps(rCat,cCat);
+      const tvd=0.5*rp.reduce((s,p,i)=>s+Math.abs(p-cp[i]),0);
+      const unseen=cats.filter((c,i)=>rp[i]===0&&cp[i]>0);
+      const vanished=cats.filter((c,i)=>cp[i]===0&&rp[i]>0);
+      Object.assign(out,{psi:psiFromProps(rp,cp),js:jsDivergence(rp,cp),tvd,categories:cats.length,
+        unseen,vanished,refProps:rp,curProps:cp,cats,
+        topRef:rCat.length?cats[rp.indexOf(Math.max(...rp))]:"—",topCur:cCat.length?cats[cp.indexOf(Math.max(...cp))]:"—"});
+    }
+    out.verdict=(rNon===0||cNon===0)?"nodata":(out.psi>=drift?"drift":(out.psi>=warn?"moderate":"stable"));
+    return out;
+  }).sort((a,b)=>b.psi-a.psi);
+  const valid=cols.filter(c=>c.verdict!=="nodata");
+  const drifted=cols.filter(c=>c.verdict==="drift").length,
+        moderate=cols.filter(c=>c.verdict==="moderate").length,
+        stable=cols.filter(c=>c.verdict==="stable").length,
+        nodata=cols.length-valid.length;
+  const maxPsi=valid.length?Math.max(...valid.map(c=>c.psi)):0;
+  const avgPsi=valid.length?mean(valid.map(c=>c.psi)):0;
+  const share=valid.length?100*drifted/valid.length:0;
+  const health=valid.length?Math.max(0,Math.round(100-85*share/100-20*(moderate/valid.length)-Math.min(15,maxPsi*5))):0;
+  return {columns:cols,onlyRef,onlyCur,refRows:ref.records.length,curRows:cur.records.length,
+    drifted,moderate,stable,nodata,validColumns:valid.length,maxPsi,avgPsi,driftShare:share,health,warn,driftThreshold:drift};
+}
+function seededSample(){
+  let seed=42; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+  const gauss=()=> (rnd()+rnd()+rnd()+rnd()-2)/0.577;
+  const cities=["Baghdad","Basra","Erbil","Mosul"];
+  const make=(n,ageM,incM,sessM,cityW,scoreM)=>{let s="age,income_usd,sessions_7d,city,prediction_score\n";
+    for(let i=0;i<n;i++){const age=Math.max(18,Math.round(ageM+gauss()*7));
+      const inc=Math.max(150,Math.round(incM+gauss()*350));
+      const sess=Math.max(0,Math.round(sessM+gauss()*3));
+      let x=rnd(),city=cities[3],acc=0; for(let k=0;k<4;k++){acc+=cityW[k]; if(x<=acc){city=cities[k];break;}}
+      const score=Math.min(.99,Math.max(.01,scoreM+gauss()*.12)).toFixed(3);
+      s+=`${age},${inc},${sess},${city},${score}\n`;} return s;};
+  return {ref:make(400,34,1150,9,[.45,.25,.18,.12],.52),
+          cur:make(380,38,950,8.7,[.32,.36,.20,.12],.60)};
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={parseCSV,analyzeDrift,psiFromProps,jsDivergence,ksTest,wasserstein,seededSample,binEdges,proportions};}
+
+/* ---------- UI ---------- */
+if(typeof document!=="undefined"){
+const I={
+ar:{title:"مختبر انحراف نماذج الذكاء الاصطناعي ومراقبتها",subtitle:"قارن بيانات التدريب/المرجع ببيانات الإنتاج الحالية واكتشف انحراف البيانات الحقيقي قبل أن ينهار أداء نموذجك: PSI واختبار KS وJensen–Shannon وWasserstein وانحراف الفئات — كلها محسوبة فعلياً في متصفحك على بياناتك.",badgeLocal:"تحليل محلي 100%",credit:"المبرمج مرتضى / Programmer Mortada — هندسة ذكاء اصطناعي",
+dashTitle:"📊 لوحة تحكم الانحراف الحية",chartPsi:"PSI لكل عمود (الأعلى = انحراف أكبر)",histTitle:"توزيع العمود المحدد: مرجع مقابل حالي",histNote:"أزرق = المرجع، برتقالي = الحالي. اضغط أي صف في الجدول لتغيير العمود.",
+refTitle:"① بيانات المرجع (التدريب)",curTitle:"② البيانات الحالية (الإنتاج)",pasteCsv:"الصق CSV أو ارفع ملفاً:",
+controls:"⚙️ عتبات الحكم وأدوات",psiWarn:"عتبة التحذير PSI",psiDrift:"عتبة الانحراف PSI",filter:"تصفية حسب الحكم",
+analyze:"🔍 حلّل الانحراف الآن",sample:"🧪 حمّل بيانات عيّنة موسومة",copy:"📋 نسخ ملخص",
+method:"الطريقة بشفافية: الأعمدة الرقمية تُقسّم إلى حتى 10 سلال بحدود عشرية من المرجع، PSI بتنعيم ε=0.0001، الحكم الافتراضي: <0.10 مستقر، 0.10–0.25 متوسط، ≥0.25 انحراف (عتبات صناعية شائعة قابلة للتعديل أعلاه). KS يقارن التوزيعين التراكميين (p تقريبي تقاربي)، وWasserstein مسافة نقل فعلية بوحدات العمود. العمود رقمي إذا كانت ≥90% من قيمه غير المفقودة رقمية في الجانبين، والقيم غير الرقمية المستبعدة تُعرض في تفاصيل العمود. درجة الصحة = 100 − 85×نسبة المنحرفة − 20×نسبة المتوسطة − min(15, أعلى PSI×5). البيانات لا تغادر جهازك.",
+tableTitle:"🧾 نتائج كل عمود (مرتبة بالأخطر أولاً)",clickRow:"اضغط أي صف لعرض تفاصيله ورسم توزيعه. اضغط عناوين الأعمدة للفرز.",
+howTitle:"🚀 طريقة الاستخدام",logTitle:"🕘 سجل الأحداث الحقيقي",
+privacy:"خصوصية: كل التحليل محلي في متصفحك، لا تُرسل بياناتك إلى أي خادم.",
+kpi:["أعمدة مقارَنة","منحرفة 🔴","متوسطة 🟡","مستقرة 🟢","أعلى PSI","متوسط PSI","صفوف مرجع/حالي","درجة صحة البيانات"],
+how:["الصق أو ارفع CSV المرجع (بيانات التدريب أو فترة سابقة).","الصق أو ارفع CSV الحالي بنفس أسماء الأعمدة.","اضغط «حلّل الانحراف» وراجع لوحة التحكم والأعمدة الحمراء أولاً.","عدّل عتبات PSI إن كان لفريقك معيار مختلف — الحكم يتحدث فوراً.","صدّر تقرير JSON/CSV وشاركه مع فريقك قبل إعادة تدريب النموذج."],
+verdict:{drift:"انحراف",moderate:"متوسط",stable:"مستقر",nodata:"لا بيانات كافية"},instaLabel:"إنستغرام",sampleBadge:"🧪 بيانات عيّنة موسومة — ليست بيانات إنتاج حقيقية",stale:"⚠️ عدّلت البيانات بعد آخر تحليل — اضغط «حلّل» لتحديث النتائج قبل التصدير.",analyzeFirst:"حلّل البيانات أولاً قبل التصدير أو النسخ.",noMatch:"لا أعمدة تطابق هذا الحكم.",dropped:"قيم غير رقمية استُبعدت (قاعدة 90%)",numeric:"رقمي",categorical:"فئوي",
+cols:["العمود","النوع","الحكم","PSI","JS","KS D (p≈)","Wasserstein / TVD","متوسط مرجع ← حالي","مفقود % مرجع ← حالي"],
+noData:"لا توجد أعمدة مشتركة بعد — الصق البيانات في الجانبين ثم حلّل، أو حمّل العيّنة.",
+rows:(r,c,h)=>`${r} صف × ${h} عمود`,only:(a,b)=>`أعمدة بلا مقابل — مرجع فقط: ${a||"لا شيء"} · حالي فقط: ${b||"لا شيء"}`,
+summary:r=>!r.validColumns?"⚠️ "+( "لا أعمدة قابلة للمقارنة ببيانات كافية في الجانبين — تحقق من أسماء الأعمدة ووجود قيم فعلية."):(r.drifted>0?`⚠️ انحراف مؤكد في ${r.drifted} من ${r.columns.length} عموداً (أخطرها «${r.columns[0].column}» بـPSI=${r.columns[0].psi.toFixed(3)}). راجع هذه الأعمدة وفكّر بإعادة التدريب أو إصلاح خط البيانات قبل الوثوق بتنبؤات النموذج.`:(r.moderate>0?`🟡 لا انحراف صريح، لكن ${r.moderate} عموداً في المنطقة المتوسطة — راقبها في الفترة القادمة.`:`✅ كل الأعمدة مستقرة ضمن العتبات الحالية — لا دليل على انحراف يستدعي إعادة تدريب الآن.`))},
+en:{title:"AI Model Drift & Monitoring Lab",subtitle:"Compare training/reference data with current production data and detect real data drift before your model silently degrades: PSI, KS test, Jensen–Shannon, Wasserstein and categorical drift — all computed for real in your browser on your data.",badgeLocal:"100% local analysis",credit:"Programmer Mortada / المبرمج مرتضى — AI Engineering",
+dashTitle:"📊 Live Drift Dashboard",chartPsi:"PSI per column (higher = more drift)",histTitle:"Selected column distribution: reference vs current",histNote:"Blue = reference, orange = current. Click any table row to change the column.",
+refTitle:"① Reference data (training)",curTitle:"② Current data (production)",pasteCsv:"Paste CSV or upload a file:",
+controls:"⚙️ Verdict thresholds & tools",psiWarn:"PSI warning threshold",psiDrift:"PSI drift threshold",filter:"Filter by verdict",
+analyze:"🔍 Analyze drift now",sample:"🧪 Load labeled sample data",copy:"📋 Copy summary",
+method:"Transparent method: numeric columns are split into up to 10 reference-decile bins, PSI uses ε=0.0001 smoothing, default verdicts: <0.10 stable, 0.10–0.25 moderate, ≥0.25 drift (common industry thresholds, adjustable above). KS compares cumulative distributions (asymptotic approx. p); Wasserstein is the real transport distance in column units. A column is numeric when ≥90% of its non-missing values are numeric on both sides; excluded non-numeric values are shown in the column detail. Health = 100 − 85×drifted share − 20×moderate share − min(15, max PSI×5). Your data never leaves your device.",
+tableTitle:"🧾 Per-column results (most severe first)",clickRow:"Click any row for its details and distribution chart. Click headers to sort.",
+howTitle:"🚀 How to use",logTitle:"🕘 Real event log",
+privacy:"Privacy: all analysis is local in your browser; your data is sent nowhere.",
+kpi:["Columns compared","Drifted 🔴","Moderate 🟡","Stable 🟢","Max PSI","Mean PSI","Rows ref/current","Data health score"],
+how:["Paste or upload the reference CSV (training data or a past period).","Paste or upload the current CSV with the same column names.","Press “Analyze drift” and check the dashboard and red columns first.","Adjust PSI thresholds if your team uses a different standard — verdicts update instantly.","Export the JSON/CSV report and share it before retraining the model."],
+verdict:{drift:"Drift",moderate:"Moderate",stable:"Stable",nodata:"Insufficient data"},instaLabel:"Instagram",sampleBadge:"🧪 Labeled sample data — not real production data",stale:"⚠️ Data edited after the last analysis — press Analyze to refresh before exporting.",analyzeFirst:"Analyze data first before exporting or copying.",noMatch:"No columns match this verdict.",dropped:"non-numeric values excluded (90% rule)",numeric:"Numeric",categorical:"Categorical",
+cols:["Column","Type","Verdict","PSI","JS","KS D (p)","Wasserstein / TVD","Mean ref → current","Missing % ref → current"],
+noData:"No common columns yet — paste data on both sides and analyze, or load the sample.",
+rows:(r,c,h)=>`${r} rows × ${h} columns`,only:(a,b)=>`Unmatched columns — reference only: ${a||"none"} · current only: ${b||"none"}`,
+summary:r=>!r.validColumns?"⚠️ No columns with sufficient data on both sides to compare — check column names and that real values exist.":(r.drifted>0?`⚠️ Confirmed drift in ${r.drifted} of ${r.columns.length} columns (worst: “${r.columns[0].column}”, PSI=${r.columns[0].psi.toFixed(3)}). Inspect these columns and consider retraining or fixing the data pipeline before trusting predictions.`:(r.moderate>0?`🟡 No outright drift, but ${r.moderate} column(s) sit in the moderate zone — monitor them next period.`:`✅ All columns are stable within current thresholds — no evidence of drift requiring retraining now.`))}
+};
+let lang=localStorage.getItem("driftLang")||"ar", result=null, selected=null, sortKey="psi", sortDir=-1, isSample=false, resultStale=false, lastRefInfo=null, lastCurInfo=null;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const arrow=()=>lang==="ar"?" ← ":" → ";
+const $=id=>document.getElementById(id);
+const t=()=>I[lang];
+function log(msg){const d=document.createElement("div");d.textContent=new Date().toLocaleTimeString()+" — "+msg;$("eventLog").prepend(d);}
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(t()[k])el.textContent=t()[k];});
+  $("langBtn").textContent=lang==="ar"?"English":"العربية";
+  $("histTitle").textContent=t().histTitle+(selected?": "+selected:"");
+  $("howList").innerHTML=t().how.map(s=>`<li>${s}</li>`).join("");
+  $("sabInput").placeholder=lang==="ar"?"اسأل صابونة عن المشروع أو بياناتك…":"Ask Sabouna about the project or your data…";
+  if(lastRefInfo)$("refInfo").textContent=t().rows(lastRefInfo[0],0,lastRefInfo[1]);
+  if(lastCurInfo)$("curInfo").textContent=t().rows(lastCurInfo[0],0,lastCurInfo[1]);
+  renderChips(); if(result)render(); else renderEmpty();}
+function fmt(x,d=3){return Number.isFinite(x)?Number(x).toFixed(d):(x===Infinity?"∞":x===-Infinity?"-∞":"—");}
+function renderEmpty(){const icons=["🧱","🔴","🟡","🟢","📈","📊","🗂️","❤️"];
+  $("kpis").innerHTML=t().kpi.map((k,i)=>`<div class="card kpi"><span class="ic">${icons[i]}</span><b>—</b><span>${k}</span></div>`).join("");
+  $("verdictBox").textContent=t().noData;
+  $("resultTable").querySelector("thead").innerHTML="<tr>"+t().cols.map(c=>`<th>${c}</th>`).join("")+"</tr>";
+  $("resultTable").querySelector("tbody").innerHTML="";drawBars([]);drawHist(null);}
+function analyze(source){
+  const ref=parseCSV($("refCsv").value),cur=parseCSV($("curCsv").value);
+  lastRefInfo=ref.headers.length?[ref.records.length,ref.headers.length]:null;
+  lastCurInfo=cur.headers.length?[cur.records.length,cur.headers.length]:null;
+  $("refInfo").textContent=lastRefInfo?t().rows(lastRefInfo[0],0,lastRefInfo[1]):"";
+  $("curInfo").textContent=lastCurInfo?t().rows(lastCurInfo[0],0,lastCurInfo[1]):"";
+  if(!ref.headers.length||!cur.headers.length){result=null;renderEmpty();log(lang==="ar"?"محاولة تحليل بلا بيانات كافية":"Analysis attempted without enough data");return;}
+  let warn=parseFloat($("psiWarn").value),drift=parseFloat($("psiDrift").value);
+  if(drift<=warn){drift=warn+0.01;$("psiDrift").value=drift;}
+  $("warnVal").textContent=warn.toFixed(2);$("driftVal").textContent=drift.toFixed(2);
+  result=analyzeDrift(ref,cur,warn,drift); result.isSample=isSample; resultStale=false;
+  if(!selected||!result.columns.some(c=>c.column===selected))selected=result.columns[0]?result.columns[0].column:null;
+  render();
+  log((lang==="ar"?"تحليل":"Analysis")+" ("+source+"): "+result.columns.length+" cols, drift="+result.drifted+", maxPSI="+fmt(result.maxPsi));
+}
+function render(){ if(!result)return renderEmpty();
+  const r=result,icons=["🧱","🔴","🟡","🟢","📈","📊","🗂️","❤️"];
+  const vals=[r.columns.length,r.drifted,r.moderate,r.stable,fmt(r.maxPsi),fmt(r.avgPsi),r.refRows+"/"+r.curRows,r.health+"/100"];
+  $("kpis").innerHTML=t().kpi.map((k,i)=>`<div class="card kpi"><span class="ic">${icons[i]}</span><b>${vals[i]}</b><span>${k}</span></div>`).join("");
+  $("verdictBox").innerHTML=(r.isSample?"<b>"+esc(t().sampleBadge)+"</b><br>":"")+(resultStale?"<b>"+esc(t().stale)+"</b><br>":"")+"<b>"+esc(t().summary(r))+"</b><br><span class='small'>"+esc(t().only(r.onlyRef.join(", "),r.onlyCur.join(", ")))+"</span>";
+  $("histTitle").textContent=t().histTitle+(selected?": "+selected:"");
+  const keys=["column","type","verdict","psi","js","ksD","wasserstein","refMean","refMissingPct"];
+  const sortVal=(c,k)=>k==="verdict"?({drift:3,moderate:2,stable:1,nodata:0}[c.verdict]):k==="wasserstein"?(c.wasserstein??c.tvd??-1):k==="refMean"?(c.refMean??-Infinity):k==="refMissingPct"?c.refMissingPct+c.curMissingPct:k==="ksD"?(c.ksD??-1):c[k];
+  $("resultTable").querySelector("thead").innerHTML="<tr>"+t().cols.map((c,i)=>`<th scope="col" tabindex="0" role="button" data-k="${keys[i]}" aria-sort="${sortKey===keys[i]?(sortDir<0?"descending":"ascending"):"none"}">${c} ${sortKey===keys[i]?(sortDir<0?"▼":"▲"):"⇅"}</th>`).join("")+"</tr>";
+  document.querySelectorAll("#resultTable th").forEach(th=>{const go=()=>{const k=th.dataset.k;
+    if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=["column","type"].includes(k)?1:-1;}render();};
+    th.onclick=go;th.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}};});
+  const f=$("filterSel").value;
+  let rows=r.columns.filter(c=>f==="all"||c.verdict===f);
+  rows=[...rows].sort((a,b)=>{const x=sortVal(a,sortKey),y=sortVal(b,sortKey);
+    return (typeof x==="string"?String(x).localeCompare(String(y)):(x||0)-(y||0))*sortDir;});
+  $("resultTable").querySelector("tbody").innerHTML=rows.length?rows.map(c=>`<tr data-col="${esc(c.column)}" tabindex="0" class="${c.column===selected?"selected":""}">
+    <td><b>${esc(c.column)}</b></td><td>${t()[c.type]}</td>
+    <td><span class="pill ${c.verdict}">${t().verdict[c.verdict]}</span></td>
+    <td><b>${fmt(c.psi)}</b></td><td>${fmt(c.js)}</td>
+    <td>${c.type==="numeric"?fmt(c.ksD)+" ("+(c.ksP<0.001?"p<0.001":"p="+fmt(c.ksP))+")":"—"}</td>
+    <td>${c.type==="numeric"?fmt(c.wasserstein,2):"TVD "+fmt(c.tvd)}</td>
+    <td>${c.type==="numeric"?fmt(c.refMean,2)+arrow()+fmt(c.curMean,2):esc(c.topRef)+arrow()+esc(c.topCur)}</td>
+    <td>${fmt(c.refMissingPct,1)+"%"+arrow()+fmt(c.curMissingPct,1)+"%"}</td></tr>`).join(""):`<tr><td colspan="9">${esc(t().noMatch)}</td></tr>`;
+  document.querySelectorAll("tr[data-col]").forEach(tr=>{const go=()=>{selected=tr.dataset.col;render();};
+    tr.onclick=go;tr.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}};});
+  const sel=r.columns.find(c=>c.column===selected);
+  $("detail").innerHTML=sel?detailHtml(sel):"";
+  drawBars(r.columns);drawHist(sel);
+}
+function detailHtml(c){const ar=lang==="ar";
+  if(c.type==="numeric")return `<div class="alert"><b>${esc(c.column)}</b> — PSI=${fmt(c.psi)}, KS D=${fmt(c.ksD)} (p=${c.ksP<0.001?"<0.001":fmt(c.ksP)}), JS=${fmt(c.js)}, Wasserstein=${fmt(c.wasserstein,3)}<br>
+  ${ar?"المتوسط":"Mean"} ${fmt(c.refMean,2)}${arrow()}${fmt(c.curMean,2)} · ${ar?"الوسيط":"Median"} ${fmt(c.refMedian,2)}${arrow()}${fmt(c.curMedian,2)} · ${ar?"الانحراف المعياري":"Std"} ${fmt(c.refStd,2)}${arrow()}${fmt(c.curStd,2)} · ${ar?"إزاحة المتوسط بوحدات انحراف المرجع":"Mean shift in ref-std units"}: ${fmt(c.meanShiftStd,2)}σ${(c.refDropped||c.curDropped)?`<br>${esc(t().dropped)}: ${c.refDropped}${arrow()}${c.curDropped}`:""}</div>`;
+  const trunc=a=>a.length?esc(a.slice(0,20).join(", "))+(a.length>20?` … (+${a.length-20})`:""):"—";
+  return `<div class="alert"><b>${esc(c.column)}</b> — PSI=${fmt(c.psi)}, JS=${fmt(c.js)}, TVD=${fmt(c.tvd)}, ${ar?"فئات":"categories"}=${c.categories}<br>
+  ${ar?"فئات جديدة ظهرت":"New categories"}: ${trunc(c.unseen)} · ${ar?"فئات اختفت":"Vanished"}: ${trunc(c.vanished)} · ${ar?"الأكثر شيوعاً":"Top"}: ${esc(c.topRef)}${arrow()}${esc(c.topCur)}</div>`;
+}
+function rr(ctx,x,y,w,h,r){if(ctx.roundRect){ctx.beginPath();ctx.roundRect(x,y,w,Math.max(h,0),r);}else{ctx.beginPath();ctx.rect(x,y,w,Math.max(h,0));}}
+function drawBars(allCols){const cv=$("psiChart"),ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);ctx.textAlign="left";
+  const cols=allCols.slice(0,30);
+  if(!cols.length){ctx.fillStyle="#a5b4fc";ctx.font="28px sans-serif";ctx.fillText("—",40,60);return;}
+  const max=Math.max(0.3,(result?result.driftThreshold:0.25)*1.1,...cols.map(c=>c.psi))*1.15,bw=Math.min(90,(cv.width-80)/cols.length);
+  const warn=result?result.warn:0.1,drift=result?result.driftThreshold:0.25;
+  cols.forEach((c,i)=>{const h=(c.psi/max)*(cv.height-90),x=50+i*bw,y=cv.height-50-h;
+    ctx.fillStyle=c.verdict==="drift"?"#ef4444":c.verdict==="moderate"?"#f59e0b":"#22c55e";
+    rr(ctx,x,y,bw*0.62,h,8);ctx.fill();
+    ctx.fillStyle="#eef2ff";ctx.font="19px sans-serif";ctx.save();ctx.translate(x+bw*0.3,cv.height-38);ctx.rotate(-0.5);
+    ctx.textAlign="right";ctx.fillText(c.column.slice(0,16),0,0);ctx.restore();
+    ctx.textAlign="center";ctx.fillText(fmt(c.psi,2),x+bw*0.31,y-8);});
+  [[warn,"#f59e0b"],[drift,"#ef4444"]].forEach(([v,col])=>{const y=cv.height-50-(v/max)*(cv.height-90);
+    ctx.strokeStyle=col;ctx.lineWidth=2;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(40,y);ctx.lineTo(cv.width-20,y);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=col;ctx.font="bold 20px sans-serif";ctx.textAlign="right";ctx.fillText(v.toFixed(2),cv.width-24,y-6);});
+  if(allCols.length>30){ctx.fillStyle="#a5b4fc";ctx.font="18px sans-serif";ctx.textAlign="left";ctx.fillText("Top 30 / "+allCols.length,50,26);}
+}
+function drawHist(c){const cv=$("histChart"),ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);ctx.textAlign="left";
+  if(!c||!c.refProps.length){ctx.fillStyle="#a5b4fc";ctx.font="28px sans-serif";ctx.fillText("—",40,60);return;}
+  let rp=c.refProps,cp=c.curProps,cats=c.cats;
+  if(c.type==="categorical"&&rp.length>24){const idx=rp.map((v,i)=>i).sort((a,b)=>Math.max(rp[b],cp[b])-Math.max(rp[a],cp[a]));
+    const keep=idx.slice(0,23),rest=idx.slice(23);
+    rp=[...keep.map(i=>rp[i]),rest.reduce((a,i)=>a+rp[i],0)];
+    cp=[...keep.map(i=>cp[i]),rest.reduce((a,i)=>a+cp[i],0)];
+    cats=[...keep.map(i=>cats[i]),"Other / أخرى"];}
+  const n=rp.length,max=Math.max(...rp,...cp,0.01)*1.15,bw=(cv.width-80)/n;
+  const prec=v=>Math.abs(v)>=100?0:Math.abs(v)>=10?1:Math.abs(v)>=1?2:3;
+  for(let i=0;i<n;i++){const x=50+i*bw;
+    const h1=(rp[i]/max)*(cv.height-100),h2=(cp[i]/max)*(cv.height-100);
+    ctx.fillStyle="#38bdf8cc";rr(ctx,x,cv.height-50-h1,bw*0.4,h1,5);ctx.fill();
+    ctx.fillStyle="#fb923ccc";rr(ctx,x+bw*0.42,cv.height-50-h2,bw*0.4,h2,5);ctx.fill();
+    ctx.fillStyle="#c7d2fe";ctx.font="16px sans-serif";ctx.textAlign="center";
+    const lab=c.type==="categorical"?String(cats[i]).slice(0,12):(!c.edges.length?"—":i===0?"≤"+fmt(c.edges[0],prec(c.edges[0])):i===n-1?">"+fmt(c.edges[n-2],prec(c.edges[n-2])):fmt(c.edges[i-1],prec(c.edges[i-1]))+"–"+fmt(c.edges[i],prec(c.edges[i])));
+    ctx.save();ctx.translate(x+bw*0.4,cv.height-34);ctx.rotate(-0.45);ctx.textAlign="right";ctx.fillText(lab,0,0);ctx.restore();}
+  ctx.fillStyle="#38bdf8";ctx.fillRect(50,18,22,14);ctx.fillStyle="#fff";ctx.textAlign="left";ctx.font="20px sans-serif";
+  ctx.fillText(lang==="ar"?"مرجع":"Reference",80,32);ctx.fillStyle="#fb923c";ctx.fillRect(230,18,22,14);ctx.fillStyle="#fff";
+  ctx.fillText(lang==="ar"?"حالي":"Current",260,32);
+}
+function download(name,content,type){const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+$("analyzeBtn").onclick=()=>analyze("button");
+$("sampleBtn").onclick=()=>{isSample=true;const s=seededSample();$("refCsv").value=s.ref;$("curCsv").value=s.cur;
+  log(lang==="ar"?"حُمّلت بيانات عيّنة موسومة (400 مرجع / 380 حالي) للتجربة":"Labeled sample loaded (400 ref / 380 current)");
+  analyze("sample");};
+function reclassify(){let warn=parseFloat($("psiWarn").value),drift=parseFloat($("psiDrift").value);
+  if(drift<=warn){drift=Math.round((warn+0.01)*100)/100;$("psiDrift").value=drift;}
+  $("warnVal").textContent=warn.toFixed(2);$("driftVal").textContent=drift.toFixed(2);
+  if(!result)return;
+  result.warn=warn;result.driftThreshold=drift;
+  result.columns.forEach(c=>{if(c.verdict!=="nodata")c.verdict=c.psi>=drift?"drift":(c.psi>=warn?"moderate":"stable");});
+  result.drifted=result.columns.filter(c=>c.verdict==="drift").length;
+  result.moderate=result.columns.filter(c=>c.verdict==="moderate").length;
+  result.stable=result.columns.filter(c=>c.verdict==="stable").length;
+  const valid=result.validColumns||0;
+  result.driftShare=valid?100*result.drifted/valid:0;
+  result.health=valid?Math.max(0,Math.round(100-85*result.driftShare/100-20*(result.moderate/valid)-Math.min(15,result.maxPsi*5))):0;
+  render();}
+["psiWarn","psiDrift"].forEach(id=>$(id).addEventListener("input",reclassify));
+$("filterSel").onchange=render;
+["refCsv","curCsv"].forEach(id=>$(id).addEventListener("input",()=>{isSample=false;
+  if(result&&!resultStale){resultStale=true;render();}}));
+[["refFile","refCsv"],["curFile","curCsv"]].forEach(([f,ta])=>$(f).onchange=e=>{const file=e.target.files[0];if(!file)return;
+  file.text().then(txt=>{isSample=false;$(ta).value=txt;log((lang==="ar"?"رُفع ملف ":"Uploaded ")+file.name);analyze("upload");});});
+function exportGuard(){if(!result||resultStale){log(t().analyzeFirst);if(result)render();return false;}return true;}
+$("exportJson").onclick=()=>{if(!exportGuard())return;
+  const payload={...result,exportedAt:new Date().toISOString(),tool:"AI Model Drift Lab — Programmer Mortada"};
+  download("drift-report.json",JSON.stringify(payload,(k,v)=>k==="edges"||k.endsWith("Props")?undefined:(typeof v==="number"&&!Number.isFinite(v)?String(v):v),2),"application/json");
+  log(lang==="ar"?"صُدّر تقرير JSON":"JSON report exported");};
+$("exportCsv").onclick=()=>{if(!exportGuard())return;
+  const q=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+  const head="column,type,verdict,psi,js,ks_d,ks_p,wasserstein,tvd,ref_mean,cur_mean,ref_missing_pct,cur_missing_pct,sample_data";
+  const lines=result.columns.map(c=>[c.column,c.type,c.verdict,fmt(c.psi,5),fmt(c.js,5),c.ksD??"",c.ksP??"",c.wasserstein??"",c.tvd??"",c.refMean??"",c.curMean??"",fmt(c.refMissingPct,2),fmt(c.curMissingPct,2),result.isSample?"sample":""].map(q).join(","));
+  download("drift-report.csv","\uFEFF"+head+"\n"+lines.join("\n"),"text/csv;charset=utf-8");
+  log(lang==="ar"?"صُدّر تقرير CSV":"CSV report exported");};
+$("copyBtn").onclick=async()=>{if(!exportGuard())return;
+  const txt=(result.isSample?t().sampleBadge+" — ":"")+t().summary(result)+" https://murtaza-omr.github.io/ai-model-drift-lab/";
+  try{await navigator.clipboard.writeText(txt);log(lang==="ar"?"نُسخ الملخص":"Summary copied");}
+  catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");log(lang==="ar"?"نُسخ الملخص":"Summary copied");}
+    catch(e2){log(lang==="ar"?"فشل النسخ":"Copy failed");}ta.remove();}};
+$("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem("driftLang",lang);applyLang();};
+
+/* Sabouna assistant */
+const sabHistory=[];
+function sabSay(text,me){const d=document.createElement("div");d.className="msg "+(me?"me":"bot");d.textContent=text;
+  $("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=1e9;return d;}
+function renderChips(){const chips=lang==="ar"?["شنو هذا المشروع؟","شنو PSI؟","أخطر عمود عندي؟","شلون أستخدمه؟"]:["What is this project?","What is PSI?","My worst column?","How do I use it?"];
+  $("sabChips").innerHTML="";chips.forEach(c=>{const b=document.createElement("button");b.textContent=c;
+    b.onclick=()=>askSab(c);$("sabChips").appendChild(b);});}
+function localAnswer(q){const s=q.toLowerCase(),ar=lang==="ar";
+  const warn=result?result.warn:parseFloat($("psiWarn").value),driftT=result?result.driftThreshold:parseFloat($("psiDrift").value);
+  if(/لوحة|dashboard|درجة الصحة|health score/.test(s))return ar?"لوحة التحكم في الأعلى تعرض من بياناتك الفعلية: عدد الأعمدة المقارَنة، المنحرفة والمتوسطة والمستقرة، أعلى ومتوسط PSI، صفوف الجانبين، ودرجة صحة = 100 − 85×نسبة المنحرفة − 20×نسبة المتوسطة − min(15, أعلى PSI×5).":"The dashboard up top shows from your real data: columns compared, drifted/moderate/stable counts, max and mean PSI, row counts, and health = 100 − 85×drifted share − 20×moderate share − min(15, max PSI×5).";
+  if(/\bpsi\b|مؤشر استقرار|population stability/.test(s))return ar?`PSI (مؤشر استقرار المجتمع) يقيس تغيّر توزيع العمود بين المرجع والحالي. بعتباتك الحالية: أقل من ${warn.toFixed(2)} مستقر، ${warn.toFixed(2)}–${driftT.toFixed(2)} متوسط، و${driftT.toFixed(2)} فأكثر انحراف. هنا يُحسب من سلال عشرية حقيقية من بيانات مرجعك.`:`PSI (Population Stability Index) measures how a column's distribution shifted. With your current thresholds: <${warn.toFixed(2)} stable, ${warn.toFixed(2)}–${driftT.toFixed(2)} moderate, ≥${driftT.toFixed(2)} drift. Here it is computed from real decile bins of your reference data.`;
+  if(/ks|kolmogorov|كولمو/.test(s))return ar?"اختبار Kolmogorov–Smirnov يقارن التوزيعين التراكميين؛ D هي أكبر فرق بينهما، وp الصغيرة (أقل من 0.05) تعني أن الفرق غير مرجّح أن يكون صدفة.":"The Kolmogorov–Smirnov test compares cumulative distributions; D is their largest gap, and a small p (<0.05) means the difference is unlikely to be chance.";
+  if(/wasserstein|فاسر|مسافة/.test(s))return ar?"مسافة Wasserstein هي كلفة «نقل» توزيع المرجع ليصبح كالحالي، بوحدات العمود نفسه — كلما كبرت، ابتعد التوزيعان أكثر.":"Wasserstein distance is the cost of transporting the reference distribution into the current one, in the column's own units — larger means further apart.";
+  if(/أخطر|worst|بياناتي|my data|نتيجتي|my result/.test(s)){
+    if(!result||!result.columns.length)return ar?"بعد ما حلّلت بيانات — الصق CSV المرجع والحالي واضغط «حلّل»، أو حمّل العيّنة، وبعدها أخبرك بأخطر عمود من أرقامك الفعلية.":"You have not analyzed data yet — paste reference and current CSVs and press Analyze, or load the sample, then I will name your worst column from your real numbers.";
+    const w=result.columns[0];
+    return (ar?`${result.isSample?"(بيانات عيّنة موسومة) ":""}من بياناتك الحالية: أخطر عمود هو «${w.column}» بـPSI=${fmt(w.psi)} (${t().verdict[w.verdict]}). منحرفة: ${result.drifted}، متوسطة: ${result.moderate}، مستقرة: ${result.stable}، ودرجة صحة البيانات ${result.health}/100.`:`${result.isSample?"(labeled sample data) ":""}From your current data: worst column is “${w.column}” with PSI=${fmt(w.psi)} (${t().verdict[w.verdict]}). Drifted: ${result.drifted}, moderate: ${result.moderate}, stable: ${result.stable}, data health ${result.health}/100.`);}
+  if(/شلون أستخدم|كيف أستخدم|طريقة الاستخدام|how (do i|to) (use|run)|how does (this|it) work/.test(s))return ar?"١) الصق CSV المرجع (التدريب) أولاً، ٢) الصق CSV الحالي بنفس الأعمدة، ٣) اضغط «حلّل الانحراف»، ٤) راجع الأعمدة الحمراء في لوحة التحكم والجدول، ٥) صدّر التقرير قبل إعادة التدريب.":"1) Paste the reference (training) CSV, 2) paste the current CSV with the same columns, 3) press Analyze drift, 4) check red columns in the dashboard and table, 5) export the report before retraining.";
+  if(/شنو هذا المشروع|ما هذا المشروع|what is this (project|tool|lab)|هذا المشروع|this project|صابونة|sabouna|من صنع|who made|منو أنت|who are you/.test(s))return ar?"أنا صابونة AI، مساعد هذا المشروع من المبرمج مرتضى. المشروع مختبر انحراف نماذج الذكاء الاصطناعي: يقارن بيانات المرجع بالحالية ويحسب PSI وKS وJensen–Shannon وWasserstein لكل عمود محلياً في متصفحك، مع لوحة تحكم حية وتقارير قابلة للتصدير.":"I am Sabouna AI, this project's assistant by Programmer Mortada. This is the AI Model Drift Lab: it compares reference vs current data and computes PSI, KS, Jensen–Shannon and Wasserstein per column locally in your browser, with a live dashboard and exportable reports.";
+  return null;
+}
+async function askSab(q){sabSay(q,true);const priorHistory=sabHistory.slice(-10);sabHistory.push({role:"user",content:q});
+  const local=localAnswer(q);
+  if(local){sabSay(local);sabHistory.push({role:"assistant",content:local});return;}
+  const thinking=sabSay(lang==="ar"?"صابونة تفكّر… 🔴":"Sabouna is thinking… 🔴");
+  try{const ctrl=new AbortController();setTimeout(()=>ctrl.abort(),45000);
+    const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+      body:JSON.stringify({message:q,project:"ai-model-drift-lab",lang,history:priorHistory})});
+    const data=await res.json().catch(()=>({}));
+    thinking.textContent=data.reply||data.error||(lang==="ar"?"خدمة صابونة غير متاحة حالياً — جرّب سؤالاً عن المشروع أو بياناتك وسأجيب محلياً.":"Sabouna service is unavailable right now — ask about the project or your data and I will answer locally.");
+    sabHistory.push({role:"assistant",content:thinking.textContent});
+  }catch(e){thinking.textContent=lang==="ar"?"خدمة صابونة غير متاحة حالياً — جرّب سؤالاً عن المشروع أو بياناتك وسأجيب محلياً.":"Sabouna service is unavailable right now — ask about the project or your data and I will answer locally.";
+    sabHistory.push({role:"assistant",content:thinking.textContent});}
+}
+$("sabBtn").onclick=()=>{const p=$("sabPanel");p.classList.toggle("open");
+  const open=p.classList.contains("open");$("sabBtn").setAttribute("aria-expanded",open);
+  if(open){if(!$("sabMsgs").children.length)
+    sabSay(lang==="ar"?"هلا! أنا صابونة AI 🔴 اسألني عن انحراف البيانات أو عن نتائجك الحالية.":"Hi! I am Sabouna AI 🔴 Ask me about data drift or your current results.");
+    $("sabInput").focus();}};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sabPanel").classList.contains("open")){
+  $("sabPanel").classList.remove("open");$("sabBtn").setAttribute("aria-expanded","false");$("sabBtn").focus();}});
+$("sabForm").onsubmit=e=>{e.preventDefault();const v=$("sabInput").value.trim();if(!v)return;$("sabInput").value="";askSab(v);};
+const moveEyes=e=>{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const r=$("sabBtn").getBoundingClientRect();
+  const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=Math.max(1,Math.hypot(dx,dy));
+  document.querySelectorAll(".pupil").forEach(p=>p.style.transform=`translate(${dx/m*3}px,${dy/m*3}px)`);};
+document.addEventListener("pointermove",moveEyes);
+document.addEventListener("pointerdown",moveEyes);
+applyLang();log(lang==="ar"?"فُتح المشروع — بانتظار بياناتك":"Project opened — awaiting your data");
+}
+</script>
+</body>
+</html>
