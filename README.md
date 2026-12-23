@@ -1,9 +1,9 @@
 # 📉 مختبر انحراف نماذج الذكاء الاصطناعي ومراقبتها | AI Model Drift Lab
 
-**المبرمج مرتضى / Programmer Mortada** — هندسة ذكاء اصطناعي | AI Engineering
+**المطور مرتضى / Developer Mortada** — هندسة ذكاء اصطناعي | AI Engineering
 
 🔴 **المعاينة الحية | Live preview:** https://murtaza-omr.github.io/ai-model-drift-lab/
-🌐 **منصة المبرمج مرتضى | Mortada Platform:** https://murtaza-omr.github.io/
+🌐 **منصة المطور مرتضى | Mortada Platform:** https://murtaza-omr.github.io/
 
 ## العربية
 أداة MLOps حقيقية منتشرة في أمريكا وأوروبا (مثل Evidently AI وArize وWhyLabs) ونادرة بالعربية في الشرق الأوسط: قارن بيانات التدريب/المرجع ببيانات الإنتاج الحالية واكتشف انحراف البيانات قبل أن يتدهور نموذجك بصمت.
@@ -41,4 +41,4 @@ A real MLOps tool common in the US and Europe (like Evidently AI, Arize, WhyLabs
 - 📷 Instagram: [@hd34](https://instagram.com/hd34)
 - 📞 [+17633422732](tel:+17633422732) · [+447576061496](tel:+447576061496)
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**

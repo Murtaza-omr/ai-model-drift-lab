@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مختبر انحراف نماذج الذكاء الاصطناعي | AI Model Drift Lab — المبرمج مرتضى</title>
-<meta name="description" content="Detect real data drift between reference and current datasets: PSI, KS test, Jensen-Shannon, Wasserstein, categorical drift. By Programmer Mortada.">
+<title>مختبر انحراف نماذج الذكاء الاصطناعي | AI Model Drift Lab — المطور مرتضى</title>
+<meta name="description" content="Detect real data drift between reference and current datasets: PSI, KS test, Jensen-Shannon, Wasserstein, categorical drift. By Developer Mortada.">
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1000px 500px at 85% -10%,#7c3aed33,transparent),radial-gradient(900px 500px at 10% 0%,#06b6d433,transparent),#070b18;color:#eef2ff;line-height:1.65}
@@ -141,7 +141,7 @@ tr.selected{background:#7c3aed33!important}
 </section>
 
 <footer class="card">
-<div><b>المبرمج مرتضى / Programmer Mortada</b></div>
+<div><b>المطور مرتضى / Developer Mortada</b></div>
 <div>📷 <span data-i="instaLabel"></span>: <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a></div>
 <div>📞 <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a></div>
 <div class="small" data-i="privacy"></div>
@@ -278,7 +278,7 @@ if(typeof module!=="undefined"&&module.exports){module.exports={parseCSV,analyze
 /* ---------- UI ---------- */
 if(typeof document!=="undefined"){
 const I={
-ar:{title:"مختبر انحراف نماذج الذكاء الاصطناعي ومراقبتها",subtitle:"قارن بيانات التدريب/المرجع ببيانات الإنتاج الحالية واكتشف انحراف البيانات الحقيقي قبل أن ينهار أداء نموذجك: PSI واختبار KS وJensen–Shannon وWasserstein وانحراف الفئات — كلها محسوبة فعلياً في متصفحك على بياناتك.",badgeLocal:"تحليل محلي 100%",credit:"المبرمج مرتضى / Programmer Mortada — هندسة ذكاء اصطناعي",
+ar:{title:"مختبر انحراف نماذج الذكاء الاصطناعي ومراقبتها",subtitle:"قارن بيانات التدريب/المرجع ببيانات الإنتاج الحالية واكتشف انحراف البيانات الحقيقي قبل أن ينهار أداء نموذجك: PSI واختبار KS وJensen–Shannon وWasserstein وانحراف الفئات — كلها محسوبة فعلياً في متصفحك على بياناتك.",badgeLocal:"تحليل محلي 100%",credit:"المطور مرتضى / Developer Mortada — هندسة ذكاء اصطناعي",
 dashTitle:"📊 لوحة تحكم الانحراف الحية",chartPsi:"PSI لكل عمود (الأعلى = انحراف أكبر)",histTitle:"توزيع العمود المحدد: مرجع مقابل حالي",histNote:"أزرق = المرجع، برتقالي = الحالي. اضغط أي صف في الجدول لتغيير العمود.",
 refTitle:"① بيانات المرجع (التدريب)",curTitle:"② البيانات الحالية (الإنتاج)",pasteCsv:"الصق CSV أو ارفع ملفاً:",
 controls:"⚙️ عتبات الحكم وأدوات",psiWarn:"عتبة التحذير PSI",psiDrift:"عتبة الانحراف PSI",filter:"تصفية حسب الحكم",
@@ -294,7 +294,7 @@ cols:["العمود","النوع","الحكم","PSI","JS","KS D (p≈)","Wassers
 noData:"لا توجد أعمدة مشتركة بعد — الصق البيانات في الجانبين ثم حلّل، أو حمّل العيّنة.",
 rows:(r,c,h)=>`${r} صف × ${h} عمود`,only:(a,b)=>`أعمدة بلا مقابل — مرجع فقط: ${a||"لا شيء"} · حالي فقط: ${b||"لا شيء"}`,
 summary:r=>!r.validColumns?"⚠️ "+( "لا أعمدة قابلة للمقارنة ببيانات كافية في الجانبين — تحقق من أسماء الأعمدة ووجود قيم فعلية."):(r.drifted>0?`⚠️ انحراف مؤكد في ${r.drifted} من ${r.columns.length} عموداً (أخطرها «${r.columns[0].column}» بـPSI=${r.columns[0].psi.toFixed(3)}). راجع هذه الأعمدة وفكّر بإعادة التدريب أو إصلاح خط البيانات قبل الوثوق بتنبؤات النموذج.`:(r.moderate>0?`🟡 لا انحراف صريح، لكن ${r.moderate} عموداً في المنطقة المتوسطة — راقبها في الفترة القادمة.`:`✅ كل الأعمدة مستقرة ضمن العتبات الحالية — لا دليل على انحراف يستدعي إعادة تدريب الآن.`))},
-en:{title:"AI Model Drift & Monitoring Lab",subtitle:"Compare training/reference data with current production data and detect real data drift before your model silently degrades: PSI, KS test, Jensen–Shannon, Wasserstein and categorical drift — all computed for real in your browser on your data.",badgeLocal:"100% local analysis",credit:"Programmer Mortada / المبرمج مرتضى — AI Engineering",
+en:{title:"AI Model Drift & Monitoring Lab",subtitle:"Compare training/reference data with current production data and detect real data drift before your model silently degrades: PSI, KS test, Jensen–Shannon, Wasserstein and categorical drift — all computed for real in your browser on your data.",badgeLocal:"100% local analysis",credit:"Developer Mortada / المطور مرتضى — AI Engineering",
 dashTitle:"📊 Live Drift Dashboard",chartPsi:"PSI per column (higher = more drift)",histTitle:"Selected column distribution: reference vs current",histNote:"Blue = reference, orange = current. Click any table row to change the column.",
 refTitle:"① Reference data (training)",curTitle:"② Current data (production)",pasteCsv:"Paste CSV or upload a file:",
 controls:"⚙️ Verdict thresholds & tools",psiWarn:"PSI warning threshold",psiDrift:"PSI drift threshold",filter:"Filter by verdict",
@@ -449,7 +449,7 @@ $("filterSel").onchange=render;
   file.text().then(txt=>{isSample=false;$(ta).value=txt;log((lang==="ar"?"رُفع ملف ":"Uploaded ")+file.name);analyze("upload");});});
 function exportGuard(){if(!result||resultStale){log(t().analyzeFirst);if(result)render();return false;}return true;}
 $("exportJson").onclick=()=>{if(!exportGuard())return;
-  const payload={...result,exportedAt:new Date().toISOString(),tool:"AI Model Drift Lab — Programmer Mortada"};
+  const payload={...result,exportedAt:new Date().toISOString(),tool:"AI Model Drift Lab — Developer Mortada"};
   download("drift-report.json",JSON.stringify(payload,(k,v)=>k==="edges"||k.endsWith("Props")?undefined:(typeof v==="number"&&!Number.isFinite(v)?String(v):v),2),"application/json");
   log(lang==="ar"?"صُدّر تقرير JSON":"JSON report exported");};
 $("exportCsv").onclick=()=>{if(!exportGuard())return;
@@ -484,7 +484,7 @@ function localAnswer(q){const s=q.toLowerCase(),ar=lang==="ar";
     const w=result.columns[0];
     return (ar?`${result.isSample?"(بيانات عيّنة موسومة) ":""}من بياناتك الحالية: أخطر عمود هو «${w.column}» بـPSI=${fmt(w.psi)} (${t().verdict[w.verdict]}). منحرفة: ${result.drifted}، متوسطة: ${result.moderate}، مستقرة: ${result.stable}، ودرجة صحة البيانات ${result.health}/100.`:`${result.isSample?"(labeled sample data) ":""}From your current data: worst column is “${w.column}” with PSI=${fmt(w.psi)} (${t().verdict[w.verdict]}). Drifted: ${result.drifted}, moderate: ${result.moderate}, stable: ${result.stable}, data health ${result.health}/100.`);}
   if(/شلون أستخدم|كيف أستخدم|طريقة الاستخدام|how (do i|to) (use|run)|how does (this|it) work/.test(s))return ar?"١) الصق CSV المرجع (التدريب) أولاً، ٢) الصق CSV الحالي بنفس الأعمدة، ٣) اضغط «حلّل الانحراف»، ٤) راجع الأعمدة الحمراء في لوحة التحكم والجدول، ٥) صدّر التقرير قبل إعادة التدريب.":"1) Paste the reference (training) CSV, 2) paste the current CSV with the same columns, 3) press Analyze drift, 4) check red columns in the dashboard and table, 5) export the report before retraining.";
-  if(/شنو هذا المشروع|ما هذا المشروع|what is this (project|tool|lab)|هذا المشروع|this project|صابونة|sabouna|من صنع|who made|منو أنت|who are you/.test(s))return ar?"أنا صابونة AI، مساعد هذا المشروع من المبرمج مرتضى. المشروع مختبر انحراف نماذج الذكاء الاصطناعي: يقارن بيانات المرجع بالحالية ويحسب PSI وKS وJensen–Shannon وWasserstein لكل عمود محلياً في متصفحك، مع لوحة تحكم حية وتقارير قابلة للتصدير.":"I am Sabouna AI, this project's assistant by Programmer Mortada. This is the AI Model Drift Lab: it compares reference vs current data and computes PSI, KS, Jensen–Shannon and Wasserstein per column locally in your browser, with a live dashboard and exportable reports.";
+  if(/شنو هذا المشروع|ما هذا المشروع|what is this (project|tool|lab)|هذا المشروع|this project|صابونة|sabouna|من صنع|who made|منو أنت|who are you/.test(s))return ar?"أنا صابونة AI، مساعد هذا المشروع من المطور مرتضى. المشروع مختبر انحراف نماذج الذكاء الاصطناعي: يقارن بيانات المرجع بالحالية ويحسب PSI وKS وJensen–Shannon وWasserstein لكل عمود محلياً في متصفحك، مع لوحة تحكم حية وتقارير قابلة للتصدير.":"I am Sabouna AI, this project's assistant by Developer Mortada. This is the AI Model Drift Lab: it compares reference vs current data and computes PSI, KS, Jensen–Shannon and Wasserstein per column locally in your browser, with a live dashboard and exportable reports.";
   return null;
 }
 async function askSab(q){sabSay(q,true);const priorHistory=sabHistory.slice(-10);sabHistory.push({role:"user",content:q});
